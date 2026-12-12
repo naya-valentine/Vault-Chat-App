@@ -7,7 +7,7 @@ export default function HealthStatus() {
     useEffect(()=>{
         async function loadResponse() {
             try {
-                const res = await fetch('http://localhost:3000/health')
+                const res = await fetch('/api/health')
                 if (!res.ok) {
                     throw new Error(`HTTP ${res.status}`)
                 }

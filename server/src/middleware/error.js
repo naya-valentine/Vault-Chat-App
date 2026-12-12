@@ -3,6 +3,6 @@ export default function errorHandler(err, req, res, next) {
     const status = err.status || err.statusCode || 500
     const message = status === 500 ? 
     'Internal Server Error' 
-    : 'Something went wrong'
+    : err.message
     res.status(status).json({error: message})
 }
