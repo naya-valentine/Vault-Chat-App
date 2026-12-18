@@ -1,0 +1,16 @@
+[
+  {
+    "userId": "1",
+    "username": "Alice",
+    "passwordHash": "x",
+    "passwordSalt": "y",
+    "role": "user"
+  },
+  {
+    "userId": "2",
+    "username": "Bob",
+    "passwordHash": "x",
+    "passwordSalt": "y",
+    "role": "user"
+  }
+]
