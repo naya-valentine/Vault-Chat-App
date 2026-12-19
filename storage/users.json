@@ -1,0 +1,9 @@
+[
+  {
+    "userId": "1176e5aa-0da0-4495-b3af-e54ba08deff8",
+    "username": "alice",
+    "passwordHash": "ad4f74e16ac8a93e396cf6480fd1376a4036214361e9d430aa1e9ef771ec7376884ddb936ba8d5dec52a6882dbf1410d0cc09b041aac2f514ace147b1e515316",
+    "passwordSalt": "552468b1c139a43199cfe621d7b01453",
+    "role": "user"
+  }
+]
