@@ -3,11 +3,13 @@ import express from 'express'
 import healthRouter from './routes/health.js'
 import authRouter from './routes/auth.js'
 import errorHandler from './middleware/error.js'
+import cookieParser from 'cookie-parser'
 
 const app = express()
 
 app.use(express.json())
 app.use(morgan('dev'))
+app.use(cookieParser())
 
 app.use('/health', healthRouter)
 app.use('/auth', authRouter)
