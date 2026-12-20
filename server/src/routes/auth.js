@@ -3,6 +3,7 @@ const router = express.Router()
 import {hashPassword, verifyPassword} from '../utils/password.js'
 import {createUser, findById, findByUsername} from '../data/users.js'
 import requireAuth from '../middleware/auth.js'
+import {addToBlacklist} from '../data/blacklist.js'
 import crypto from 'node:crypto'
 import jwt from 'jsonwebtoken'
 const secretKey = process.env.JWT_SECRET
@@ -63,19 +64,17 @@ router.get('/me', requireAuth, async (req, res)=>{
 })
 router.post('/logout', async (req, res)=>{
     const token = req.cookies.token
-    if (!token) {
-        return res.status(204).clearCookie('token', cookieConfig)
-    }
-    let payload 
-    try {
-        payload = jwt.verify(token, secretKey)
-    } catch {
-        payload = null
+    let payload = null
+    if (token) {
+        try {
+            payload = jwt.verify(token, secretKey)
+        } catch {
+            payload = null
+        }
     }
     if (payload) {
-        await addToBlackList(payload.jwtid, payload.expiresIn)
+        await addToBlacklist(payload.jti, payload.exp)
     }
-
     res.clearCookie('token', cookieConfig)
     res.status(204).end()
 })
