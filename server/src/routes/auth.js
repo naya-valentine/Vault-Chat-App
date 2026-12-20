@@ -8,6 +8,11 @@ import jwt from 'jsonwebtoken'
 const secretKey = process.env.JWT_SECRET
 const env = process.env.NODE_ENV
 const expire = 60*60
+const cookieConfig = {
+        httpOnly: true, 
+        sameSite: 'strict',
+        secure: env !== 'development'
+    }
 
 if (!secretKey) {
     throw new Error('JWT_SECRET is missing. Set it in .env')
@@ -44,13 +49,8 @@ router.post('/login', async(req, res)=>{
     if (!ok) {
         return res.status(401).json({error: 'Incorrect username or password'})
     }
-    const token = jwt.sign({userId:user.userId, role: user.role}, secretKey, {expiresIn: expire})
-    res.cookie('token', token, {
-        httpOnly: true, 
-        sameSite: 'strict',
-        secure: env !== 'development',
-        maxAge: expire*1000
-    })
+    const token = jwt.sign({userId:user.userId, role: user.role}, secretKey, {expiresIn: expire, jwtid: crypto.randomUUID()})
+    res.cookie('token', token, {...cookieConfig, maxAge: expire*1000})
     res.status(200).json({userId: user.userId, username: user.username, role: user.role})
 })
 router.get('/me', requireAuth, async (req, res)=>{
@@ -60,6 +60,24 @@ router.get('/me', requireAuth, async (req, res)=>{
         return res.status(401).json({error: 'Not authenticated'})
     }
     res.status(200).json({userId: user.userId, username: user.username, role: user.role})
+})
+router.post('/logout', async (req, res)=>{
+    const token = req.cookies.token
+    if (!token) {
+        return res.status(204).clearCookie('token', cookieConfig)
+    }
+    let payload 
+    try {
+        payload = jwt.verify(token, secretKey)
+    } catch {
+        payload = null
+    }
+    if (payload) {
+        await addToBlackList(payload.jwtid, payload.expiresIn)
+    }
+
+    res.clearCookie('token', cookieConfig)
+    res.status(204).end()
 })
 
 export default router 
