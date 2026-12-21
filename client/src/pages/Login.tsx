@@ -1,6 +1,7 @@
 import { useActionState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import {Link} from 'react-router-dom'
 
 type FormState = { error: string | null }
 export default function Login() {
@@ -39,6 +40,7 @@ export default function Login() {
                 <label htmlFor='password'>Password:</label>
                 <input name='password' type='password' id='password'/>
                 <button disabled={isPending} type='submit'>Log in</button>
+                <Link to='/register'> Create an account </Link>
                 {state.error && <p>{state.error}</p>}
             </form>
         </>

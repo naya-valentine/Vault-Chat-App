@@ -5,5 +5,12 @@
     "passwordHash": "ad4f74e16ac8a93e396cf6480fd1376a4036214361e9d430aa1e9ef771ec7376884ddb936ba8d5dec52a6882dbf1410d0cc09b041aac2f514ace147b1e515316",
     "passwordSalt": "552468b1c139a43199cfe621d7b01453",
     "role": "user"
+  },
+  {
+    "userId": "92929448-a33e-422b-869d-5627dc28bca7",
+    "username": "bob",
+    "passwordHash": "8593f4a3fcc3fd25cd5da9eec04e9a69109a9eb181d9ea67a445f51468dcbf4eb03091af5520f78fb5247033cfb9afa1cda07bfa96c4bbc9e291aea4b9e47d0c",
+    "passwordSalt": "fc83b277c56b8433ec11a29ca772812b",
+    "role": "user"
   }
 ]
