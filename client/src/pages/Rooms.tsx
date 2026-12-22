@@ -6,9 +6,11 @@ type Room = {
     roomName: string,
     isPublic: boolean, 
     memberCount: number,
-    ownerUsername: string
+    ownerUsername: string,
+    isMember: boolean
 } 
 type FormState = { error: string | null }
+
 export default function Rooms() {
     const { user, setUser } = useAuth()
     const navigate = useNavigate()
@@ -16,7 +18,26 @@ export default function Rooms() {
     const [rooms, setRooms] = useState<Room[]>([])
     const [listLoading, setListLoading] = useState<boolean>(true)
     const [listError, setListError] = useState<string | null>(null)
-    async function handleClick() {
+    const [joinError, setJoinError] = useState<string | null>(null)
+    async function handleJoin(roomId: string) {
+        setJoinError(null)
+        try {
+            const res = await fetch(`/api/rooms/${roomId}/join`, {method: 'POST'})
+            const data = await res.json()
+            if (!res.ok) {
+                setJoinError(data.error)
+                return
+            }
+            setRooms((prev)=> prev.map((r)=>(r.roomId === roomId ? data : r)))
+            navigate(`/rooms/${roomId}`)
+        } catch {
+            setJoinError('Could not reach server')
+        }
+    }
+    async function handleOpen(roomId: string) {
+        navigate(`/rooms/${roomId}`)
+    }
+    async function handleLogout() {
         setError(null)
         try {
             const res = await fetch('/api/auth/logout', { method: 'POST' })
@@ -52,7 +73,7 @@ export default function Rooms() {
         async (_prev: FormState, formData: FormData):Promise<FormState> => {
             try {
                 const roomName = String(formData.get('roomName'))
-                const isPublic = Boolean(formData.get('isPublic'))
+                const isPublic = (formData.get('isPublic')==='on')
 
                 const res = await fetch('/api/rooms', {method: 'POST', headers: {'Content-Type':'application/json'}, body:JSON.stringify({roomName, isPublic})})
                 const data = await res.json()
@@ -70,7 +91,7 @@ export default function Rooms() {
         <>
             <h1>Rooms</h1>
             <p>Hello {user?.username}</p>
-            <button onClick={handleClick} > Logout </button>
+            <button onClick={handleLogout} > Logout </button>
             {error && <p>{error}</p>}
             <form action={formAction}>
                 <label htmlFor='roomName'>Room name:</label>
@@ -82,18 +103,19 @@ export default function Rooms() {
             </form>
             {listLoading && <p>Loading rooms...</p>}
             {listError && <p>{listError}</p>}
+            {joinError && <p>{joinError}</p>}
             {!listLoading && !listError && rooms.length === 0 && <p>No rooms yet</p>}
             {!listLoading && !listError && rooms.length > 0 && (
                 <ul>
                     {rooms.map((room)=>(
                         <li key={room.roomId}>
-                            {room.roomName} ({room.memberCount} member{room.memberCount>1? 's' :''}, owner: {room.ownerUsername})
+                            {room.roomName} ({room.memberCount} member{room.memberCount!==1? 's' :''}, owner: {room.ownerUsername})
+                            {room.isMember === false && <button onClick={()=>handleJoin(room.roomId)}>Join the room</button>}
+                            {room.isMember === true && <button onClick={()=>handleOpen(room.roomId)}>Open the room</button>}
                         </li>
                     ))}
                 </ul>
             )}
-
-            
         </>
     )
 }

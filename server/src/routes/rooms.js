@@ -1,26 +1,27 @@
-import crypto from 'crypto'
+import crypto from 'node:crypto'
 import express from 'express'
 import {listRooms, findRoomById, createRoom, addMember} from '../data/rooms.js'
 import requireAuth from '../middleware/auth.js'
 import { findById } from '../data/users.js'
 const router = express.Router()
-const toPublicRoom = async (room) =>{
+const toPublicRoom = async (room, userId) =>{
     const owner = await findById(room.ownerId)
     return {
         roomId: room.roomId,
         roomName: room.roomName,
         isPublic: room.isPublic,
         memberCount: room.members.length,
-        ownerUsername: owner? owner.username : 'unknown'
+        ownerUsername: owner? owner.username : 'unknown',
+        isMember: room.members.includes(userId)
     }
 }
 router.get('/', requireAuth, async (req, res)=>{
     const search = req.query.search ?? ''
     if (typeof search !== 'string') {
-        return res.status(201).json({ error: 'Error occured' })
+        return res.status(400).json({ error: 'Error occured' })
     }
     const rooms = await listRooms(search)
-    const shaped = await Promise.all(rooms.map(toPublicRoom))
+    const shaped = await Promise.all(rooms.map((room)=>toPublicRoom(room, req.user.userId)))
     return res.json(shaped)
 })
 
@@ -38,8 +39,8 @@ router.post('/', requireAuth, async (req, res)=>{
     const members = [ownerId]
     const createdAt = Date.now()
     const newRoom = {roomId, ownerId, members, createdAt, roomName, isPublic}
-    const created = await createRoom(newRoom)
-    return res.status(201).json(await toPublicRoom(newRoom))
+    await createRoom(newRoom)
+    return res.status(201).json(await toPublicRoom(newRoom, req.user.userId))
 })
 
 router.post('/:roomId/join', requireAuth, async (req, res)=>{
@@ -53,7 +54,7 @@ router.post('/:roomId/join', requireAuth, async (req, res)=>{
         return res.status(403).json({error: 'This room is private. Request access'})
     }
     const updated = await addMember(roomId,  userId)
-    return res.status(200).json(await toPublicRoom(updated))
+    return res.status(200).json(await toPublicRoom(updated, req.user.userId))
 })
 
 export default router
