@@ -5,7 +5,7 @@ const MESSAGES_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '.
 
 async function readMessages() {
     try {   
-        const messages = await fs.readFile(MESSAGES_FILE, 'utf8')
+        const text = await fs.readFile(MESSAGES_FILE, 'utf8')
         const data = JSON.parse(text)
         return data
     } catch (err) {
@@ -16,13 +16,13 @@ async function readMessages() {
         }
     }
 }
-async function writeMessages(message) {
-    const text = JSON.stringify(message, null, 2)
+async function writeMessages(messages) {
+    const text = JSON.stringify(messages, null, 2)
     await fs.mkdir(path.dirname(MESSAGES_FILE), {recursive: true})
     await fs.writeFile(MESSAGES_FILE, text)
 }
 let queue = Promise.resolve()
-export function addMessages(message) {
+export function addMessage(message) {
     const job = queue.then(
         async ()=>{
             let messages = await readMessages()
