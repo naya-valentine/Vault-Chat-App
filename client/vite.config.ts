@@ -9,6 +9,10 @@ export default defineConfig({
       '/api':{
         target: 'http://localhost:3000',
         rewrite: (path)=> path.replace(/^\/api/, '')
+      },
+      '/ws':{
+        target: 'http://localhost:3000',
+        ws: true
       }
     }
   }
