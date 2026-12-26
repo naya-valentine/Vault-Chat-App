@@ -1,8 +1,7 @@
-import { useState, useActionState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import {useParams} from 'react-router-dom'
-type FormState = {
-    error: null | string
-}
+import { useWebSocket } from '../hooks/useWebSocket'
+
 type Message = {
     messageId: string, 
     roomId: string, 
@@ -16,7 +15,16 @@ export default function RoomChat() {
     const [messages, setMessages] = useState<Message []>([])
     const [error, setError] = useState<string | null>(null)
     const [loading, setLoading] = useState<boolean>(false) 
-    
+    const [text, setText] = useState<string>('')
+    const { send } = useWebSocket(roomId, (event)=> {
+        console.log('event: ', event)
+        if (event.type === 'messagePosted') {
+            setMessages((prev)=> prev.some((m)=>m.messageId===event.messageId) ? prev : [...prev, event])
+        }
+        if (event.type === 'messageRejected' || event.type === 'error' || event.type === 'joinFailed') {
+            console.log(event)
+        }
+    })
     useEffect(()=>{
         if (!roomId) {
             return 
@@ -40,11 +48,20 @@ export default function RoomChat() {
         loadMessages()
 
     }, [roomId])
-    const [state, formAction, isPending] = useActionState(
-        async(_prev: FormState, formData: FormData):Promise<FormState>=>{
-
-        }, {error: 'Cannot send message'}
-    )
+    function handleSubmit(e: React.FormEvent) {
+        e.preventDefault()
+        const content = text.trim()
+        if (!content) {
+            return
+        }
+        send({
+            type:'sendMessage',
+            roomId,
+            content, 
+            tempId: crypto.randomUUID()
+        })
+        setText('')
+    }
     return (
         <>
             <h1>Chat</h1>
@@ -56,10 +73,11 @@ export default function RoomChat() {
 
                 )}
             </ul>
-            <form action={formAction}>
-                <label htmlFor='chat'>Chat:</label>
-                <input type='text' id='chat'></input>
+            <form onSubmit ={handleSubmit}>
+                <input value={text} onChange={(e)=>setText(e.target.value)} placeholder='Type a message'/>
+                <button type='submit'>Send</button>
             </form>
+            {loading && <p>Loading...</p>}
             {error && <p>{error}</p>}
         </>
     )

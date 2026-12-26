@@ -8,7 +8,7 @@ import { findById } from '../data/users.js'
 import crypto from 'node:crypto'
 
 const send = (socket, obj) => socket.send(JSON.stringify(obj))
-
+ 
 export function attachWebSocket(server) {
     const wss = new WebSocketServer({server, path:'/ws'})
     const rooms = new Map()
@@ -22,29 +22,35 @@ export function attachWebSocket(server) {
         }
         socket.currentRoomId = null
     }
-    wss.on('connection', async (socket, request)=>{
-        const cookies = parseCookie(request.headers.cookie ?? '')
-        const token = cookies.token
-        if (!token) {
-            socket.close(1008, 'Not authenticated')
-            return
-        }
-        let payload
-        try {
-            payload = jwt.verify(token, process.env.JWT_SECRET)
-        } catch {
-            socket.close(1008, 'Not authenticated')
-            return
-        }
-        
-        if (await isBlacklisted(payload.jti)) {
-            socket.close(1008, 'Not authenticated')
-            return
-        }
-        socket.user = {userId: payload.userId, role: payload.role}
-        console.log('user connected')
+    wss.on('connection', (socket, request)=>{
+        const authenticated = (async()=>{
+            const cookies = parseCookie(request.headers.cookie ?? '')
+            const token = cookies.token
+            if (!token) {
+                socket.close(1008, 'Not authenticated')
+                return
+            }
+            let payload
+            try {
+                payload = jwt.verify(token, process.env.JWT_SECRET)
+            } catch {
+                socket.close(1008, 'Not authenticated')
+                return
+            }
+            
+            if (await isBlacklisted(payload.jti)) {
+                socket.close(1008, 'Not authenticated')
+                return
+            }
+            socket.user = {userId: payload.userId, role: payload.role}
+            console.log('user connected')
+            return true
+        }) ()
         
         socket.on('message', async (raw)=>{
+            if (!(await authenticated)) {
+                return 
+            }
             console.log('received:', raw.toString())
             let message
             try {
@@ -102,7 +108,6 @@ export function attachWebSocket(server) {
                         senderId: socket.user.userId,
                         content:message.content.trim(),
                         createdAt: Date.now()
-
                     }
                     await addMessage(saved)
                     const set = rooms.get(message.roomId) 
@@ -116,14 +121,14 @@ export function attachWebSocket(server) {
                     }
                     
                  } else {
-                    send(socket, { errorMessage: 'Unknown type' })
+                    send(socket, { type: 'error', errorMessage: 'Unknown type' })
                  }
             } catch (err) {
                 console.error(err)
                 if (typeof message.tempId === 'string') {
                     send(socket, {type: 'messageRejected', tempId: message.tempId, errorMessage: 'SERVER_ERROR'})
                 } else {
-                    send(socket, {errorMessage: 'SERVER_ERROR'})
+                    send(socket, {type: 'error', errorMessage: 'SERVER_ERROR'})
                 }
             }
         })

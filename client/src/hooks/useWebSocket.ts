@@ -16,13 +16,17 @@ export function useWebSocket(roomId: string | undefined, onEvent: (event: any)=>
             const event = JSON.parse(e.data)
             onEventRef.current(event)
         }
+        socket.onclose = (e) => console.log('socket closed', e.code, e.reason)
+        socket.onerror = () => console.log('error occured')
         return ()=> socket.close()   
     }, [roomId])
 
     const send = useCallback((obj: object) =>{
-        const socket = socketRef.current 
+        const socket = socketRef.current  
         if (socket && socket.readyState===WebSocket.OPEN) {
             socket.send(JSON.stringify(obj))
+        } else {
+            console.log('send skipped, readyState', socketRef.current?.readyState)
         }
     }, [])
     return { send }

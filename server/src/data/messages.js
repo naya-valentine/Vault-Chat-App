@@ -14,7 +14,7 @@ async function readMessages() {
         } else {
             throw err
         }
-    }
+    } 
 }
 async function writeMessages(messages) {
     const text = JSON.stringify(messages, null, 2)
