@@ -89,33 +89,50 @@ export default function Rooms() {
     )
     return(
         <>
-            <h1>Rooms</h1>
-            <p>Hello {user?.username}</p>
-            <button onClick={handleLogout} > Logout </button>
-            {error && <p>{error}</p>}
-            <form action={formAction}>
-                <label htmlFor='roomName'>Room name:</label>
-                <input id='roomName' name='roomName' type='text' />
-                <label htmlFor='isPublic'>Public:</label>
-                <input id='isPublic' name='isPublic' type='checkbox' />
-                <button type='submit' disabled={isPending}>Create room</button>
-                {state.error && <p>{state.error}</p>}
-            </form>
-            {listLoading && <p>Loading rooms...</p>}
-            {listError && <p>{listError}</p>}
-            {joinError && <p>{joinError}</p>}
-            {!listLoading && !listError && rooms.length === 0 && <p>No rooms yet</p>}
-            {!listLoading && !listError && rooms.length > 0 && (
-                <ul>
-                    {rooms.map((room)=>(
-                        <li key={room.roomId}>
-                            {room.roomName} ({room.memberCount} member{room.memberCount!==1? 's' :''}, owner: {room.ownerUsername})
-                            {room.isMember === false && <button onClick={()=>handleJoin(room.roomId)}>Join the room</button>}
-                            {room.isMember === true && <button onClick={()=>handleOpen(room.roomId)}>Open the room</button>}
-                        </li>
-                    ))}
-                </ul>
-            )}
+            <div className='min-h-screen flex items-center justify-center p-4'>
+                <div className='w-full max-w-xl border border-slate-800 rounded-md bg-slate-900 space-y-1 px-5 py-8'>
+                    <h1 className='text-2xl font-bold text-blue-400'>Rooms</h1>
+                    <p className='text-blue-200 font-bold '>Hello {user?.username}</p>
+                    <div className='w-2/5 bg-blue-200 rounded-xl h-px'></div>
+                    <button onClick={handleLogout} className='px-4 py-1 bg-blue-600 hover:bg-blue-500 text-white font-bold mt-2 rounded-md hover:cursor-pointer active:bg-blue-700 mb-5'> Logout </button>
+                    {error && <p>{error}</p>}
+                    <div className='w-full bg-slate-800 py-1 px-2 rounded-md mb-7'>
+                        <p className='text-white font-bold mb-3'>Create your own room</p>
+                        <form action={formAction} className='space-x-1'>
+                            <label htmlFor='roomName' className='font-bold'>Room name:</label>
+                            <input id='roomName' name='roomName' type='text' className='bg-slate-950 border rounded-3xl border-slate-700 text-white py-2 px-3'/>
+                            <label htmlFor='isPublic' className='font-bold'>Public:</label>
+                            <input id='isPublic' name='isPublic' type='checkbox' />
+                            <button type='submit' disabled={isPending} className='w-full bg-blue-600 text-white rounded-xl hover:cursor-pointer hover:bg-blue-500 active:bg-blue-700 mt-2'>Create room</button>
+                            {state.error && <p className='text-sm text-rose-400'>{state.error}</p>}
+                        </form>
+                    </div>
+                    
+                    {listLoading && <p>Loading rooms...</p>}
+                    {listError && <p>{listError}</p>}
+                    {joinError && <p>{joinError}</p>}
+                    {!listLoading && !listError && rooms.length === 0 && <p>No rooms yet</p>}
+                    {!listLoading && !listError && rooms.length > 0 && (
+                        <ul className='grid grid-cols-1 sm:grid-cols-2 gap-4 items-center justify-center'>
+                            {rooms.map((room)=>(
+                                <li key={room.roomId} className='flex w-full bg-blue-800 py-3 px-5 rounded-md justify-center min-h-32 border border-white flex-col'>
+                                    <div className='flex flex-row justify-between'>
+                                        <p className='text-lg font-bold'>{room.roomName}</p> 
+                                        {room.isMember === false && <button onClick={()=>handleJoin(room.roomId)} className='px-5 bg-white text-slate-900 rounded-xl hover:cursor-pointer active:bg-gray-500'>Join</button>}
+                                        {room.isMember === true && <button onClick={()=>handleOpen(room.roomId)} className='px-5 bg-white text-slate-900 rounded-xl hover:cursor-pointer active:bg-gray-500'>Open</button>}
+                                    </div>
+                                    
+                                    <div className='w-2/5 bg-blue-200 rounded-xl h-px mb-4'></div>
+                                    <p><strong>Member(s):</strong> {room.memberCount} member{room.memberCount!==1? 's' :''}</p>
+                                    <p><strong>Owner:</strong> {room.ownerUsername}</p>
+                                    
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            </div>
+           
         </>
     )
 }
