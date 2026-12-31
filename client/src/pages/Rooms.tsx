@@ -1,6 +1,7 @@
 import { useAuth } from "../context/AuthContext"
 import { useNavigate } from 'react-router-dom'
 import {useEffect, useState, useActionState} from 'react'
+import chatGraphicArt from '../images/download.jpg'
 type Room = {
     roomId: string, 
     roomName: string,
@@ -120,11 +121,13 @@ export default function Rooms() {
                                         <p className='text-lg font-bold'>{room.roomName}</p> 
                                         {room.isMember === false && <button onClick={()=>handleJoin(room.roomId)} className='px-5 bg-white text-slate-900 rounded-xl hover:cursor-pointer active:bg-gray-500'>Join</button>}
                                         {room.isMember === true && <button onClick={()=>handleOpen(room.roomId)} className='px-5 bg-white text-slate-900 rounded-xl hover:cursor-pointer active:bg-gray-500'>Open</button>}
+                                        
                                     </div>
                                     
                                     <div className='w-2/5 bg-blue-200 rounded-xl h-px mb-4'></div>
                                     <p><strong>Member(s):</strong> {room.memberCount} member{room.memberCount!==1? 's' :''}</p>
                                     <p><strong>Owner:</strong> {room.ownerUsername}</p>
+                                    <img src={chatGraphicArt} alt='chat graphic art' className='w-full h-40 object-cover object-center rounded-lg mt-5'/>
                                     
                                 </li>
                             ))}
